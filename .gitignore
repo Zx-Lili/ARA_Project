@@ -1,0 +1,27 @@
+# Compiled files
+bin/
+*.class
+*.jar
+
+# IDE
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+
+# PeerSim
+peersim-1.0.5/
+
+# Logs
+*.log
+output.log

@@ -1,0 +1,80 @@
+# ============================================================================
+# Configuration PeerSim - Naimi Tréhel Advanced Fault Tolerance Testing
+# ============================================================================
+# Description: Configuration avancée pour tester la tolérance aux fautes
+#              avec des scénarios plus agressifs
+
+# Paramètres globaux de la simulation
+network.size 10
+simulation.endtime 150000
+random.seed 12345
+simulation.experiments 1
+
+# Niveau de log (FINE pour déboguer, INFO pour les infos générales)
+loglevel INFO
+
+# ============================================================================
+# Configuration du transport avec pertes de messages
+# ============================================================================
+protocol.transport UniformRandomTransport
+protocol.transport.mindelay 15
+protocol.transport.maxdelay 60
+
+# ============================================================================
+# Configuration du protocole Naimi-Tréhel Checkpointable
+# ============================================================================
+protocol.naimitrethel ara.projet.mutex.NaimiTrehelAlgoCheckpointable
+protocol.naimitrethel.transport transport
+protocol.naimitrethel.timeCS 2000
+protocol.naimitrethel.timeBetweenCS 8000
+
+# ============================================================================
+# Configuration de l'algorithme de checkpointing (Juang-Venkatesan)
+# ============================================================================
+protocol.juang ara.projet.checkpointing.algorithm.JuangVenkatesanAlgo
+protocol.juang.transport transport
+protocol.juang.checkpointable naimitrethel
+protocol.juang.timecheckpointing 12000
+
+# ============================================================================
+# Module de contrôle d'initialisation
+# ============================================================================
+init.init ara.projet.mutex.InitNaimiTrehelAlgo
+init.init.nt_pid naimitrethel
+
+# ============================================================================
+# Module de contrôle pour les checkpoints périodiques
+# Checkpoints tous les 20 secondes à partir de 15 secondes
+# ============================================================================
+control.checkpoint ara.projet.checkpointing.CheckpointControler
+control.checkpoint.juang_pid juang
+control.checkpoint.from 15000
+control.checkpoint.until 140000
+control.checkpoint.step 20000
+
+# ============================================================================
+# Module de contrôle pour les pannes agressives
+# Nœuds susceptibles de tomber en panne: 1, 3, 5, 7, 9
+# Probabilité de panne: 8% à chaque itération (plus agressif)
+# ============================================================================
+control.crash ara.projet.checkpointing.CrashControler
+control.crash.faulty_nodes 1_3_5_7_9
+control.crash.probacrash 0.08
+control.crash.checkpointer juang
+control.crash.from 25000
+control.crash.until 120000
+control.crash.step 3000
+
+# ============================================================================
+# Module de contrôle de monitoring
+# ============================================================================
+control.monitor ara.projet.checkpointing.MonitoringControler
+control.monitor.from 0
+control.monitor.until 150000
+control.monitor.step 10000
+
+# ============================================================================
+# Module de contrôle de finalisation (statistiques)
+# ============================================================================
+control.finalcontrol ara.projet.checkpointing.FinalControler
+control.finalcontrol.FINAL

@@ -1,0 +1,35 @@
+# ============================================================================
+# Configuration PeerSim - Naimi Tréhel Algorithm (BASIC - Sans pannes)
+# ============================================================================
+# Description: Simulation basique de l'algorithme de mutual exclusion
+#              distribué Naimi-Tréhel sans gestion de pannes
+
+# Paramètres globaux de la simulation
+network.size 5
+simulation.endtime 100000
+random.seed 42
+simulation.experiments 1
+
+# Niveau de log (FINE pour déboguer, INFO pour les infos générales)
+loglevel INFO
+
+# ============================================================================
+# Configuration du transport
+# ============================================================================
+protocol.transport UniformRandomTransport
+protocol.transport.mindelay 10
+protocol.transport.maxdelay 50
+
+# ============================================================================
+# Configuration du protocole Naimi-Tréhel
+# ============================================================================
+protocol.naimitrethel ara.projet.mutex.NaimiTrehelAlgo
+protocol.naimitrethel.transport transport
+protocol.naimitrethel.timeCS 1000
+protocol.naimitrethel.timeBetweenCS 5000
+
+# ============================================================================
+# Module de contrôle d'initialisation
+# ============================================================================
+init.init ara.projet.mutex.InitNaimiTrehelAlgo
+init.init.nt_pid naimitrethel

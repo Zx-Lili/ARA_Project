@@ -1,0 +1,73 @@
+# ============================================================================
+# Configuration PeerSim - Naimi Tréhel with Faults and Recovery
+# ============================================================================
+# Description: Simulation complète de l'algorithme Naimi-Tréhel avec:
+#              - Gestion des points de reprise (checkpointing)
+#              - Simulation de pannes (crashes)
+#              - Mécanisme de recovery automatique
+
+# Paramètres globaux de la simulation
+network.size 5
+simulation.endtime 100000
+random.seed 42
+simulation.experiments 1
+
+# Niveau de log (FINE pour déboguer, INFO pour les infos générales)
+loglevel INFO
+
+# ============================================================================
+# Configuration du transport
+# ============================================================================
+protocol.transport UniformRandomTransport
+protocol.transport.mindelay 10
+protocol.transport.maxdelay 50
+
+# ============================================================================
+# Configuration du protocole Naimi-Tréhel Checkpointable
+# ============================================================================
+protocol.naimitrethel ara.projet.mutex.NaimiTrehelAlgoCheckpointable
+protocol.naimitrethel.transport transport
+protocol.naimitrethel.timeCS 1000
+protocol.naimitrethel.timeBetweenCS 5000
+
+# ============================================================================
+# Configuration de l'algorithme de checkpointing (Juang-Venkatesan)
+# ============================================================================
+protocol.juang ara.projet.checkpointing.algorithm.JuangVenkatesanAlgo
+protocol.juang.transport transport
+protocol.juang.checkpointable naimitrethel
+protocol.juang.timecheckpointing 10000
+
+# ============================================================================
+# Module de contrôle d'initialisation
+# ============================================================================
+init.init ara.projet.mutex.InitNaimiTrehelAlgo
+init.init.nt_pid naimitrethel
+
+# ============================================================================
+# Module de contrôle pour les checkpoints périodiques
+# ============================================================================
+control.checkpoint ara.projet.checkpointing.CheckpointControler
+control.checkpoint.juang_pid juang
+control.checkpoint.from 10000
+control.checkpoint.until 90000
+control.checkpoint.step 15000
+
+# ============================================================================
+# Module de contrôle pour les pannes
+# Nœuds susceptibles de tomber en panne: 1 et 2
+# Probabilité de panne: 5% à chaque itération du contrôleur
+# ============================================================================
+control.crash ara.projet.checkpointing.CrashControler
+control.crash.faulty_nodes 1_2
+control.crash.probacrash 0.05
+control.crash.checkpointer juang
+control.crash.from 20000
+control.crash.until 80000
+control.crash.step 5000
+
+# ============================================================================
+# Module de contrôle de finalisation (statistiques)
+# ============================================================================
+control.finalcontrol ara.projet.checkpointing.FinalControler
+control.finalcontrol.FINAL

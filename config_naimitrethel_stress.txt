@@ -1,0 +1,72 @@
+# ============================================================================
+# Configuration PeerSim - Stress Test (Haute Performance)
+# ============================================================================
+# Description: Configuration pour tester la performance et la fiabilité
+#              du système sous charge
+
+# Paramètres globaux de la simulation
+network.size 20
+simulation.endtime 200000
+random.seed 99999
+simulation.experiments 1
+
+# Niveau de log (WARNING pour performance)
+loglevel WARNING
+
+# ============================================================================
+# Configuration du transport
+# ============================================================================
+protocol.transport UniformRandomTransport
+protocol.transport.mindelay 5
+protocol.transport.maxdelay 30
+
+# ============================================================================
+# Configuration du protocole Naimi-Tréhel Checkpointable
+# ============================================================================
+protocol.naimitrethel ara.projet.mutex.NaimiTrehelAlgoCheckpointable
+protocol.naimitrethel.transport transport
+protocol.naimitrethel.timeCS 500
+protocol.naimitrethel.timeBetweenCS 3000
+
+# ============================================================================
+# Configuration de l'algorithme de checkpointing (Juang-Venkatesan)
+# ============================================================================
+protocol.juang ara.projet.checkpointing.algorithm.JuangVenkatesanAlgo
+protocol.juang.transport transport
+protocol.juang.checkpointable naimitrethel
+protocol.juang.timecheckpointing 8000
+
+# ============================================================================
+# Module de contrôle d'initialisation
+# ============================================================================
+init.init ara.projet.mutex.InitNaimiTrehelAlgo
+init.init.nt_pid naimitrethel
+
+# ============================================================================
+# Module de contrôle pour les checkpoints périodiques
+# Checkpoints fréquents pour haute performance
+# ============================================================================
+control.checkpoint ara.projet.checkpointing.CheckpointControler
+control.checkpoint.juang_pid juang
+control.checkpoint.from 10000
+control.checkpoint.until 190000
+control.checkpoint.step 12000
+
+# ============================================================================
+# Module de contrôle pour les pannes nombreuses
+# Plusieurs nœuds susceptibles de tomber en panne
+# Probabilité élevée: 10%
+# ============================================================================
+control.crash ara.projet.checkpointing.CrashControler
+control.crash.faulty_nodes 1_2_3_4_5_7_9_11_13_15_17_19
+control.crash.probacrash 0.10
+control.crash.checkpointer juang
+control.crash.from 30000
+control.crash.until 180000
+control.crash.step 2000
+
+# ============================================================================
+# Module de contrôle de finalisation (statistiques)
+# ============================================================================
+control.finalcontrol ara.projet.checkpointing.FinalControler
+control.finalcontrol.FINAL
