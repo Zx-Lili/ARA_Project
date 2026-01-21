@@ -25,3 +25,4 @@ peersim-1.0.5/
 # Logs
 *.log
 output.log
+bin/
